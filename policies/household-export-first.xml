@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VARIANT for homes whose battery already covers the on-peak window (large
+  inverter, 30+ kWh): spare solar is exported rather than stored as heat or car
+  charge. In simulation this saved about $84 a year in large homes but raised
+  weighted outage harm by about half; in standard homes it was worse on both.
+
+  A portable household template. It names classes and tiers, never devices.
+  Binding it to a home skips every entry the home has nothing for.
+-->
+<preferences xmlns="urn:prefs:policy">
+
+  <periods>
+    <period name="summer"><recurring months="5 6 7 8 9 10"/></period>
+    <period name="overnight"><recurring start="22:00" end="06:00"/></period>
+    <period name="hosting"><external feed="calendar:hosting"/></period>
+  </periods>
+
+  <signals>
+    <!-- Solar is producing more than the house is using right now. -->
+    <signal name="solarSpare"><compare signal="surplusKw" op="gt" value="0.2"/></signal>
+  </signals>
+
+  <supply>
+    <reserve soc="0.2"/>
+    <discharge><is signal="onPeak"/></discharge>
+    <gridCharge forecast="cautious" margin="1.5"><is signal="superOffPeak"/></gridCharge>
+    <export prefer="export"/>
+  </supply>
+
+  <priority>
+    <entry id="freezer-min"    class="thermal.freezer" tier="min"/>
+    <entry id="house-min"      class="thermal.house"   tier="min"/>
+    <entry id="ev-min"         class="ev"              tier="min"/>
+    <entry id="water-min"      class="thermal.water"   tier="min"/>
+    <entry id="freezer-normal" class="thermal.freezer" tier="normal"/>
+    <entry id="house-setback"  class="thermal.house"   tier="setback"/>
+    <entry id="house-comfort"  class="thermal.house"   tier="comfort"/>
+    <!-- Runs whenever someone starts it; shed before comfort in an outage. -->
+    <entry id="sauna"          class="thermal.sauna"   tier="run"/>
+
+    <!-- After this entry, on-peak import may not exceed the month's peak so far. -->
+    <gridCap id="peak-cap" signal="month.peakKw" floorKw="1.5">
+      <when><is signal="onPeak"/></when>
+    </gridCap>
+
+    <entry id="water-comfort"  class="thermal.water"   tier="comfort"/>
+    <entry id="tasks"          class="deferrable"      tier="run"/>
+    <batteryCharge id="battery"/>
+    <entry id="house-precool"  class="thermal.house"   tier="precool">
+      <when><during period="onPeak" before="180"/></when>
+    </entry>
+    <!-- Spare solar is worth more exported than stored as heat or car charge on this tariff. -->
+    <export id="export"/>
+    <entry id="water-store"    class="thermal.water"   tier="store">
+      <when><is signal="solarSpare"/></when>
+    </entry>
+    <entry id="ev-target"      class="ev"              tier="target">
+      <when><any><is signal="solarSpare"/><during period="overnight"/></any></when>
+    </entry>
+  </priority>
+
+  <rules>
+    <rule id="tasks-avoid-peak" scope="deferrable">
+      <when><is signal="onPeak"/></when>
+      <unless><is signal="mustStart"/></unless>
+      <skip/>
+    </rule>
+    <!-- Wait for spare solar, but only in homes that have solar. -->
+    <rule id="pool-on-sun" scope="deferrable.pool">
+      <when><all>
+        <compare signal="solar.kwp" op="gt" value="0"/>
+        <not><is signal="solarSpare"/></not>
+      </all></when>
+      <unless><is signal="mustStart"/></unless>
+      <skip/>
+    </rule>
+    <rule id="car-not-needed-when-hosting" scope="ev">
+      <when><during period="hosting" before="240"/></when>
+      <unless><is signal="mustStart"/></unless>
+      <skip/>
+    </rule>
+  </rules>
+
+</preferences>

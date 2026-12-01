@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A complete, valid policy: base only. Every device behaves as it would today. -->
+<preferences xmlns="urn:prefs:policy"/>

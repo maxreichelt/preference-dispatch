@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  FIRST DRAFT, kept for reproducibility. Simulation showed its pool rule waits
+  for sun that never comes in homes without PV, pushing the pump into the
+  evening peak. household.xml fixes that.
+
+  A portable household template. It names classes and tiers, never devices.
+  Binding it to a home skips every entry the home has nothing for.
+-->
+<preferences xmlns="urn:prefs:policy">
+
+  <periods>
+    <period name="summer"><recurring months="5 6 7 8 9 10"/></period>
+    <period name="overnight"><recurring start="22:00" end="06:00"/></period>
+    <period name="hosting"><external feed="calendar:hosting"/></period>
+  </periods>
+
+  <signals>
+    <!-- Solar is producing more than the house is using right now. -->
+    <signal name="solarSpare"><compare signal="surplusKw" op="gt" value="0.2"/></signal>
+  </signals>
+
+  <supply>
+    <reserve soc="0.2"/>
+    <discharge><is signal="onPeak"/></discharge>
+    <gridCharge forecast="cautious" margin="1.5"><is signal="superOffPeak"/></gridCharge>
+    <export prefer="export"/>
+  </supply>
+
+  <priority>
+    <entry id="freezer-min"    class="thermal.freezer" tier="min"/>
+    <entry id="house-min"      class="thermal.house"   tier="min"/>
+    <entry id="ev-min"         class="ev"              tier="min"/>
+    <entry id="water-min"      class="thermal.water"   tier="min"/>
+    <entry id="freezer-normal" class="thermal.freezer" tier="normal"/>
+    <entry id="house-setback"  class="thermal.house"   tier="setback"/>
+    <entry id="house-comfort"  class="thermal.house"   tier="comfort"/>
+    <!-- Runs whenever someone starts it; shed before comfort in an outage. -->
+    <entry id="sauna"          class="thermal.sauna"   tier="run"/>
+
+    <!-- After this entry, on-peak import may not exceed the month's peak so far. -->
+    <gridCap id="peak-cap" signal="month.peakKw" floorKw="1.5">
+      <when><is signal="onPeak"/></when>
+    </gridCap>
+
+    <entry id="water-comfort"  class="thermal.water"   tier="comfort"/>
+    <entry id="tasks"          class="deferrable"      tier="run"/>
+    <batteryCharge id="battery"/>
+    <entry id="house-precool"  class="thermal.house"   tier="precool">
+      <when><any><during period="onPeak" before="180"/><is signal="solarSpare"/></any></when>
+    </entry>
+    <entry id="water-store"    class="thermal.water"   tier="store">
+      <when><is signal="solarSpare"/></when>
+    </entry>
+    <entry id="ev-target"      class="ev"              tier="target">
+      <when><any><is signal="solarSpare"/><during period="overnight"/></any></when>
+    </entry>
+  </priority>
+
+  <rules>
+    <rule id="tasks-avoid-peak" scope="deferrable">
+      <when><is signal="onPeak"/></when>
+      <unless><is signal="mustStart"/></unless>
+      <skip/>
+    </rule>
+    <rule id="pool-on-sun" scope="deferrable.pool">
+      <when><not><is signal="solarSpare"/></not></when>
+      <unless><is signal="mustStart"/></unless>
+      <skip/>
+    </rule>
+    <rule id="car-not-needed-when-hosting" scope="ev">
+      <when><during period="hosting" before="240"/></when>
+      <unless><is signal="mustStart"/></unless>
+      <skip/>
+    </rule>
+  </rules>
+
+</preferences>

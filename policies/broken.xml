@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Deliberately invalid: shows what the validator rejects. -->
+<preferences xmlns="urn:prefs:policy">
+  <priority>
+    <entry id="water-min" class="thermal.water" tier="min"/>
+    <entry id="water-min-again" class="thermal.water" tier="min"/>
+    <entry id="ev-target" class="ev" tier="target">
+      <when><during period="hosting"/></when>
+    </entry>
+  </priority>
+  <rules>
+    <rule id="weird" scope="deferrable">
+      <when><is signal="gridMood"/></when>
+      <skip/>
+    </rule>
+  </rules>
+</preferences>

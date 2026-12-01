@@ -1,0 +1,87 @@
+== Validation
+broken.xml                         REJECTED
+    error: period 'hosting' is not defined
+    error: entry thermal.water/min appears more than once in the priority order
+    warning: signal 'gridMood' is not built in or derived; preferences using it stay inert until it is published
+empty.xml                          valid  sha256:7eeac1b956738d60
+household-first-draft.xml          valid  sha256:a648d2ac57c2bb7b
+household-setback.xml              valid  sha256:c2ea6bc53de0d68a
+household.xml                      valid  sha256:8361425090aba7dc
+
+== Binding the household template to generated homes
+home 1 (10.0 kWp PV, battery, 2 EV, no freezer, pool, sauna)
+    vacant entries: freezer-min, freezer-normal
+home 2 (5.0 kWp PV, no battery, 0 EV, freezer, pool, sauna)
+    vacant entries: ev-min, ev-target
+home 3 (6.5 kWp PV, battery, 0 EV, freezer, pool, sauna)
+    vacant entries: ev-min, ev-target
+
+== Simulating 40 households x 3 weather years x 6 strategies (15-minute steps)
+done in 369.1s
+
+All homes (120 household-years)
+  base    total $   2545  (energy    941, demand   1779, export -  175)  peak  8.8 kW  weighted outage  431.5  comfort    4.8 K-h  missed  0.5  EV short  0.0
+  static  total $   1251  (energy    907, demand    585, export -  242)  peak  2.9 kW  weighted outage  395.6  comfort   41.6 K-h  missed  0.5  EV short  0.0
+  policy  total $   1326  (energy    907, demand    650, export -  231)  peak  3.1 kW  weighted outage  352.4  comfort    3.4 K-h  missed  0.6  EV short  0.0
+  no cap  total $   1388  (energy    909, demand    710, export -  231)  peak  3.4 kW  weighted outage  351.9  comfort    3.4 K-h  missed  0.6  EV short  0.0
+  draft 1 total $   1322  (energy    898, demand    621, export -  197)  peak  3.0 kW  weighted outage  301.9  comfort    3.1 K-h  missed  0.7  EV short  0.0
+  setback total $   1238  (energy    903, demand    566, export -  231)  peak  2.8 kW  weighted outage  354.0  comfort    6.4 K-h  missed  0.6  EV short  0.0
+  policy vs base:   $1219/yr (49.5%)   policy vs static: $-75/yr (-9.1%)
+
+Battery homes (60 household-years)
+  base    total $   2486  (energy    900, demand   1673, export -   87)  peak  8.3 kW  weighted outage  408.4  comfort    4.6 K-h  missed  0.7  EV short  0.0
+  static  total $   1080  (energy    922, demand    378, export -  221)  peak  1.9 kW  weighted outage  378.2  comfort   41.9 K-h  missed  0.7  EV short  0.0
+  policy  total $   1058  (energy    909, demand    359, export -  210)  peak  1.6 kW  weighted outage  283.1  comfort    2.6 K-h  missed  0.7  EV short  0.0
+  no cap  total $   1104  (energy    910, demand    404, export -  210)  peak  1.9 kW  weighted outage  283.1  comfort    2.6 K-h  missed  0.7  EV short  0.0
+  draft 1 total $   1102  (energy    902, demand    379, export -  179)  peak  1.8 kW  weighted outage  252.5  comfort    2.4 K-h  missed  0.8  EV short  0.0
+  setback total $    995  (energy    906, demand    299, export -  210)  peak  1.4 kW  weighted outage  283.2  comfort    5.3 K-h  missed  0.7  EV short  0.0
+  policy vs base:   $1427/yr (66.9%)   policy vs static: $22/yr (-2.0%)
+
+No battery (60 household-years)
+  base    total $   2604  (energy    981, demand   1885, export -  262)  peak  9.3 kW  weighted outage  454.6  comfort    4.9 K-h  missed  0.3  EV short  0.0
+  static  total $   1421  (energy    892, demand    793, export -  263)  peak  4.0 kW  weighted outage  413.1  comfort   41.3 K-h  missed  0.3  EV short  0.0
+  policy  total $   1593  (energy    905, demand    940, export -  253)  peak  4.6 kW  weighted outage  421.6  comfort    4.2 K-h  missed  0.4  EV short  0.0
+  no cap  total $   1673  (energy    909, demand   1017, export -  253)  peak  5.0 kW  weighted outage  420.7  comfort    4.2 K-h  missed  0.4  EV short  0.0
+  draft 1 total $   1542  (energy    893, demand    863, export -  214)  peak  4.3 kW  weighted outage  351.3  comfort    3.7 K-h  missed  0.6  EV short  0.0
+  setback total $   1481  (energy    900, demand    833, export -  253)  peak  4.2 kW  weighted outage  424.8  comfort    7.4 K-h  missed  0.4  EV short  0.0
+  policy vs base:   $1010/yr (32.1%)   policy vs static: $-172/yr (-16.2%)
+
+Homes with an EV (60 household-years)
+  base    total $   3476  (energy   1121, demand   2554, export -  200)  peak 12.7 kW  weighted outage  455.0  comfort    4.8 K-h  missed  0.6  EV short  0.0
+  static  total $   1404  (energy   1043, demand    636, export -  275)  peak  3.2 kW  weighted outage  406.5  comfort   41.2 K-h  missed  0.6  EV short  0.0
+  policy  total $   1489  (energy   1043, demand    708, export -  263)  peak  3.4 kW  weighted outage  381.9  comfort    3.5 K-h  missed  0.7  EV short  0.0
+  no cap  total $   1565  (energy   1046, demand    782, export -  263)  peak  3.8 kW  weighted outage  381.3  comfort    3.5 K-h  missed  0.7  EV short  0.0
+  draft 1 total $   1497  (energy   1033, demand    687, export -  223)  peak  3.4 kW  weighted outage  321.5  comfort    3.1 K-h  missed  0.8  EV short  0.0
+  setback total $   1401  (energy   1040, demand    625, export -  263)  peak  3.1 kW  weighted outage  382.2  comfort    5.8 K-h  missed  0.7  EV short  0.0
+  policy vs base:   $1988/yr (57.6%)   policy vs static: $-85/yr (-9.5%)
+
+Homes without an EV (60 household-years)
+  base    total $   1613  (energy    760, demand   1003, export -  150)  peak  4.9 kW  weighted outage  408.1  comfort    4.7 K-h  missed  0.5  EV short  0.0
+  static  total $   1097  (energy    771, demand    535, export -  209)  peak  2.7 kW  weighted outage  384.8  comfort   42.0 K-h  missed  0.5  EV short  0.0
+  policy  total $   1163  (energy    771, demand    591, export -  200)  peak  2.9 kW  weighted outage  322.8  comfort    3.3 K-h  missed  0.5  EV short  0.0
+  no cap  total $   1211  (energy    773, demand    638, export -  200)  peak  3.1 kW  weighted outage  322.4  comfort    3.3 K-h  missed  0.5  EV short  0.0
+  draft 1 total $   1148  (energy    763, demand    555, export -  170)  peak  2.7 kW  weighted outage  282.3  comfort    3.0 K-h  missed  0.6  EV short  0.0
+  setback total $   1075  (energy    767, demand    508, export -  200)  peak  2.5 kW  weighted outage  325.8  comfort    6.9 K-h  missed  0.5  EV short  0.0
+  policy vs base:   $450/yr (41.4%)   policy vs static: $-65/yr (-8.8%)
+
+Pool, no PV (12 household-years)
+  base    total $   3286  (energy   1334, demand   1951, export -    0)  peak  9.7 kW  weighted outage  394.3  comfort    4.0 K-h  missed  0.5  EV short  0.0
+  static  total $   1826  (energy   1231, demand    595, export -    0)  peak  3.0 kW  weighted outage  376.5  comfort   21.7 K-h  missed  0.5  EV short  0.0
+  policy  total $   1864  (energy   1227, demand    637, export -    0)  peak  3.0 kW  weighted outage  367.2  comfort    3.8 K-h  missed  0.5  EV short  0.0
+  no cap  total $   1901  (energy   1229, demand    673, export -    0)  peak  3.1 kW  weighted outage  367.2  comfort    3.8 K-h  missed  0.5  EV short  0.0
+  draft 1 total $   2232  (energy   1277, demand    956, export -    0)  peak  4.5 kW  weighted outage  379.5  comfort    3.8 K-h  missed  2.2  EV short  0.0
+  setback total $   1750  (energy   1222, demand    527, export -    0)  peak  2.5 kW  weighted outage  367.2  comfort    6.6 K-h  missed  0.5  EV short  0.0
+  policy vs base:   $1421/yr (41.3%)   policy vs static: $-39/yr (-2.7%)
+
+Homes with a sauna (27 household-years)
+  base    total $   3316  (energy   1031, demand   2462, export -  176)  peak 12.2 kW  weighted outage  595.3  comfort    7.2 K-h  missed  1.0  EV short  0.0
+  static  total $   1878  (energy    982, demand   1144, export -  248)  peak  5.8 kW  weighted outage  523.1  comfort   49.3 K-h  missed  1.0  EV short  0.0
+  policy  total $   1963  (energy    987, demand   1212, export -  236)  peak  6.0 kW  weighted outage  511.4  comfort    5.2 K-h  missed  1.2  EV short  0.0
+  no cap  total $   2071  (energy    989, demand   1318, export -  236)  peak  6.5 kW  weighted outage  511.4  comfort    5.2 K-h  missed  1.2  EV short  0.0
+  draft 1 total $   1886  (energy    966, demand   1113, export -  193)  peak  5.5 kW  weighted outage  443.8  comfort    4.8 K-h  missed  1.1  EV short  0.0
+  setback total $   1881  (energy    984, demand   1133, export -  236)  peak  5.6 kW  weighted outage  511.4  comfort    8.4 K-h  missed  1.2  EV short  0.0
+  policy vs base:   $1354/yr (35.9%)   policy vs static: $-84/yr (-5.9%)
+
+Mix of 40 homes: PV 28, battery 20, EV 20, pool 16, freezer 24, sauna 9
+
+Wrote /home/claude/ppl/results.csv
